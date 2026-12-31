@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;800&family=Noto+Naskh+Arabic:wght@700&display=swap">
 <style>
 :root{--deep:#0d3340;--cream:#fff6e6;--coral:#ff5b3d;--gold:#ffc93c;
 --t:max(12px,env(safe-area-inset-top,0px));--b:max(14px,env(safe-area-inset-bottom,0px));--l:max(14px,env(safe-area-inset-left,0px));--r:max(14px,env(safe-area-inset-right,0px))}
@@ -73,6 +73,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;direction:ltr}
 #mini{position:absolute;right:var(--r);top:calc(var(--t) + 92px);width:108px;height:104px;border-radius:18px;box-shadow:0 0 0 3px #fff6e6,0 6px 18px rgba(6,28,36,.4);pointer-events:auto;cursor:pointer;direction:ltr}.short #mini{height:92px;top:calc(var(--t) + 90px)}.mapon #mini{display:none}
 #pip{position:absolute;left:var(--l);top:calc(var(--t) + 60px);width:176px;height:118px;border:3px solid #fff6e6;border-radius:6px;opacity:0;box-shadow:0 6px 18px rgba(6,28,36,.4)}#pip.on{opacity:1}
+#hud #zk{position:absolute;left:0;right:0;bottom:calc(var(--b) + 58px);margin:auto;width:fit-content;max-width:62%;min-height:44px;padding:4px 22px 8px;border-radius:18px;background:rgba(13,51,64,.86);box-shadow:0 0 0 1.5px var(--gold);color:#fff6e6;font:700 22px/1.75 "Noto Naskh Arabic","Geeza Pro",serif;opacity:0;pointer-events:none;transition:opacity .25s}#hud #zk.on{opacity:1;pointer-events:auto}#hud.fly1 #zk{bottom:calc(var(--b) + 122px)}
 #ban{position:absolute;left:0;right:0;top:calc(var(--t) + 56px);margin:auto;width:fit-content;max-width:58%;text-align:center;padding:10px 26px 12px;border-radius:22px;background:var(--gold);color:#2a1a02;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;box-shadow:0 12px 34px rgba(6,28,36,.35)}#ban.on{opacity:1;transform:none}#ban b{display:block;font-weight:800;font-size:23px;line-height:1.5}#ban span{display:block;font-size:15px}#bs{display:flex;justify-content:center;gap:4px;background:var(--deep);border-radius:14px}#bs:not(:empty){padding:5px;margin-top:4px}#bs svg{width:34px;height:34px}
 #cr{position:absolute;left:var(--l);top:calc(var(--t) + 58px);background:rgba(255,255,255,.85);color:#33404a;font:13px/1.5 Tahoma,sans-serif;padding:1px 7px;border-radius:5px;pointer-events:auto;direction:ltr}.mapon #tl{background:rgba(13,51,64,.7);border-radius:8px}
 #hit{position:absolute;inset:0;background:radial-gradient(transparent 35%,#d3241a);opacity:0;pointer-events:none;z-index:2}
@@ -111,7 +112,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <button id="pz" aria-label="وەستاندن"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
   </div>
-  <canvas id="mini" role="button" tabindex="0" aria-label="نەخشە"></canvas><div id="pip"></div><div id="ban"><b id="ba"></b><span id="bb"></span><i id="bs"></i></div><a id="cr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden></a>
+  <canvas id="mini" role="button" tabindex="0" aria-label="نەخشە"></canvas><div id="pip"></div><button id="zk" lang="ar" title="بۆ وەستاندن لێی بدە"></button><div id="ban"><b id="ba"></b><span id="bb"></span><i id="bs"></i></div><a id="cr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden></a>
   <div id="msg" role="status"></div>
   <span id="tl">بۆ ڕێکخستنەوە لێی بدە</span>
   <button id="tilt" aria-label="ڕێکخستنەوەی ناوەند"><i id="ah"></i><svg viewBox="0 0 92 92" aria-hidden="true"><path d="M16 46h18l5 6M76 46H58l-5 6" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><i id="dot"></i></button>
@@ -802,7 +803,7 @@ function items(dt,eff){for(const s of stars){if(!s.visible)continue;s.rotation.y
   for(const s of storms){if(!s.visible)continue;s.userData.b.visible=Math.sin(tAll*7+s.position.x)>.72;s.userData.b.quaternion.copy(C.quaternion);const d=Math.hypot(p.x-s.position.x,(p.y-s.position.y)*1.2,p.z-s.position.z);if(d<92&&s.userData.live&&safe<=0&&eff<2&&mode==='fly'){s.userData.live=0;hurt()}}
   safe-=dt;shake=Math.max(0,shake-dt);hitT=Math.max(0,hitT-dt);$('hit').style.opacity=hitT*1.2}
 function hurt(){lives--;hearts();shake=.7;hitT=.55;safe=2.5;tone([140,80],.4,'sawtooth',.2);try{navigator.vibrate?.(200)}catch{}if(lives<=0)over();else say('بەر هەورە ڕەشەکە کەوتیت!',2,true)}
-function over(){keep();mode='end';$('oh').textContent='یارییەکە تەواو بوو';$('op').textContent=`خاڵ: ${ku(score)}. باشترین: ${ku(best)}.`;$('re2').textContent='دووبارە لە قۆناغی '+ku(stageNow());setTimeout(()=>{if(mode==='end'){$('over').hidden=false;$('hud').hidden=true}},900)}
+function over(){zStop();keep();mode='end';$('oh').textContent='یارییەکە تەواو بوو';$('op').textContent=`خاڵ: ${ku(score)}. باشترین: ${ku(best)}.`;$('re2').textContent='دووبارە لە قۆناغی '+ku(stageNow());setTimeout(()=>{if(mode==='end'){$('over').hidden=false;$('hud').hidden=true}},900)}
 const keep=()=>{if(score>best){best=score;try{localStorage.setItem('hif_best',best)}catch{}}};
 const stageNow0=i=>gate?(i<segEnd()?1:2):(i<segEnd()?4:5);
 const save=(x,z,y)=>{const q=rings[Math.min(next,rings.length-1)].position,last=next>=rings.length;cp={w,x,z,y,yaw:last?0:Math.atan2(x-q.x,z-q.z)}};
@@ -815,6 +816,37 @@ let showWin=false;
 /* Which camera to show: the player's choice, or a short automatic cut */
 const autoCam=()=>{if(showWin)return 2;if(mode==='menu')return 0;if(w===1&&trip){const t=trip.ph===1?trip.t:0;return t>9&&t<15?3:t>30&&t<35?2:t>35&&t<40.5?4:0}if(p.y>950&&!boom)hi=true;if(p.y<800)hi=false;return hi?4:0};let hi=false;
 const pip=()=>cam===0&&mode==='fly'&&!trip&&p.air&&!hi&&tAll%26>17;
+
+/* ================= DHIKR: travel supplication at departure, takbir when climbing, tasbih when descending =================
+   Texts: Sahih Muslim 1342 (Ibn Umar) and Sahih al-Bukhari 2993 (Jabir).
+   Voice: your own recordings if the audio folder has them, otherwise the device's Arabic voice. */
+const TAKBIR='اللَّهُ أَكْبَرُ',TASBIH='سُبْحَانَ اللَّهِ';
+const RUKUB=['اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ','سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ','وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ','اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى','وَمِنَ الْعَمَلِ مَا تَرْضَى','اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ','اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ وَالْخَلِيفَةُ فِي الْأَهْلِ','اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ وَكَآبَةِ الْمَنْظَرِ','وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ'];
+const RETURN='آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ';
+const Z={now:null,i:0,tm:0,utt:null,src:null,buf:{},tok:0,lo:0,hi:0,y:0,w:0,gap:0,high:false,done:false};
+const SY=window.speechSynthesis;let arV=null;
+const findV=()=>{try{const v=SY.getVoices().filter(v=>/^ar([-_]|$)/i.test(v.lang));arV=v.find(v=>/SA|001/i.test(v.lang)&&v.localService)||v.find(v=>v.localService)||v[0]||null}catch{}};
+if(SY){findV();SY.addEventListener?.('voiceschanged',findV)}
+function zUnlock(){ // must run inside the tap: iPhone and iPad only allow speech that a tap has started
+  try{if(SY){findV();const u=new SpeechSynthesisUtterance(' ');u.volume=0;SY.speak(u)}}catch{}
+  if(ac&&/^https?:/.test(location.protocol)&&!window.claude)for(const k of['rukub','takbir','tasbih'])(async()=>{for(const x of['mp3','m4a'])try{const q=await fetch(`audio/${k}.${x}`);if(!q.ok)continue;const d=await q.arrayBuffer();Z.buf[k]=await new Promise((a,b)=>{const y=ac.decodeAudioData(d,a,b);y?.then?.(a,b)});return}catch{}})()}
+const zText=t=>{$('zk').textContent=t||'';$('zk').className=t?'on':''};
+function zStop(){Z.tok++;clearTimeout(Z.tm);try{SY?.cancel()}catch{}try{Z.src?.stop()}catch{}Z.src=null;Z.now=null;zText('')}
+function zPlay(kind,parts,from=0){Z.tok++;clearTimeout(Z.tm);const tok=Z.tok;Z.now={kind,parts};Z.i=from;const buf=Z.buf[kind];
+  if(buf&&sound&&!from){const s=ac.createBufferSource(),len=parts.join('').length;s.buffer=buf;s.connect(ac.destination);s.start();Z.src=s;let t=0;const show=i=>{if(tok!==Z.tok)return;if(i>=parts.length)return zStop();Z.i=i;zText(parts[i]);Z.tm=setTimeout(()=>show(i+1),buf.duration*1000*parts[i].length/len)};show(0);return}
+  const next=i=>{if(tok!==Z.tok)return;clearTimeout(Z.tm);if(i>=parts.length)return zStop();Z.i=i;const t=parts[i];zText(t);let used=false;const go=()=>{if(used)return;used=true;Z.tm=setTimeout(()=>next(i+1),parts.length>1?220:500)};
+    if(SY&&arV&&sound){const u=Z.utt=new SpeechSynthesisUtterance(t);u.voice=arV;u.lang=arV.lang;u.rate=.82;u.pitch=.95;u.onend=go;u.onerror=go;SY.speak(u);Z.tm=setTimeout(go,4000+t.length*190)}
+    else Z.tm=setTimeout(go,1300+t.length*62)};
+  try{SY?.cancel()}catch{}next(from)}
+const zDua=()=>zPlay('rukub',w===2?[...RUKUB,RETURN]:RUKUB);
+let zHeld=null;
+const zPause=()=>{if(!Z.now)return;zHeld=[Z.now.kind,Z.now.parts,Z.i];zStop()},zResume=()=>{if(zHeld&&zHeld[0]==='rukub')zPlay(...zHeld);zHeld=null};
+function zTick(dt){Z.gap-=dt;const y=p.y;
+  if(w!==Z.w||Math.abs(y-Z.y)>60||!p.air){const from=Z.w;if(w!==from&&p.air&&trip&&(!Z.now||Z.now.kind!=='rukub')){w===1?zPlay('takbir',[TAKBIR]):from===1&&zPlay('tasbih',[TASBIH]);Z.gap=8}Z.w=w;Z.lo=Z.hi=Z.y=y;Z.high=y>950;return}
+  Z.y=y;Z.lo=Math.min(Z.lo,y);Z.hi=Math.max(Z.hi,y);if(Z.now||w===1)return;
+  const top=!Z.high&&y>950;if(y<850)Z.high=false;
+  if(top&&Z.gap<5||Z.gap<=0&&y-Z.lo>130){Z.high=y>950;zPlay('takbir',[TAKBIR]);Z.gap=9;Z.lo=Z.hi=y}
+  else if(Z.gap<=0&&Z.hi-y>130){zPlay('tasbih',[TASBIH]);Z.gap=9;Z.lo=Z.hi=y}}
 
 /* ---------- Flight ---------- */
 let orbit=false;const setOrbit=v=>{if(v&&!p.air){say('سەرەتا هەڵبفڕە، پاشان لێی بدە',2);return}orbit=v;if(v&&thr<.45)setThr(.55);tilt.cal=!v||tilt.cal;$('orb').setAttribute('aria-pressed',v);$('orb').textContent=v?'خۆم لێی دەخوڕم':'سووڕانەوە بەسەر '+NAME[w||0];say(v?`تەیارەکە خۆی بەسەر ${NAME[w||0]} دەسووڕێتەوە`:'ئێستا تۆ لێی دەخوڕیت',2.5)};
@@ -834,6 +866,7 @@ let p,next=0,got,boom=0,cam=0,camYaw=0,camPit=0,msgT=0,said='',tAll=0,hold=0;
 let thr=.8,seen=false;
 const setThr=v=>{thr=clamp(v,0,1);$('fill').style.height=thr*100+'%';$('thi').value=Math.round(thr*100)};
 function reset(at=0){
+  zStop();zHeld=null;Z.w=at;Z.gap=0;
   trip=null;$('veil').style.opacity=0;$('trip').hidden=true;$('trv').hidden=$('orb').hidden=false;setWorld(at);setRoute(DEP[at],true);setStars();names();lives=3;score=0;journey=1;stg=0;won=showWin=false;cnt={};total=[];cp=null;safe=0;hi=false;banQ=[];banT=0;$('ban').className='';track.length=0;hearts();$('win').hidden=true;
   p={x:0,y:3.6,z:RZ0-60,yaw:0,pit:0,bank:0,v:0,air:false,taken:false,vs:0};got=0;boom=0;camYaw=0;camPit=0;hold=2.2;if(orbit)setOrbit(false);seen=false;setThr(.8);
   smoke.forEach(s=>s.visible=false);trails.forEach(t=>t.h.length=0);plane.visible=shadow.visible=true;tilt.cal=true;$('rin').textContent='٠';msgT=0;said='';
@@ -853,7 +886,7 @@ const hitBlock=(m)=>act.some(b=>p.y<b.h+3&&Math.abs(p.x-b.x)<b.a+m&&Math.abs(p.z
 function step(dt){
   const I=input();
   if(keys.KeyW)setThr(thr+dt*.5);if(keys.KeyS)setThr(thr-dt*.5);
-  if(hold>0){hold-=dt;say(tilt.on?'مۆبایلەکە ئاسوودە بگرە…':'ئامادەبە بۆ هەڵفڕین…',.5);if(hold<=0){tilt.cal=true;say('خێرا دەبێت…',2.5)}return I}
+  if(hold>0){hold-=dt;say(tilt.on?'مۆبایلەکە ئاسوودە بگرە…':'ئامادەبە بۆ هەڵفڕین…',.5);if(hold<=0){tilt.cal=true;say('خێرا دەبێت…',2.5);zDua()}return I}
   const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-k*dt));
   if(!p.air){
     const target=thr<.08?0:thr*110;
@@ -864,7 +897,7 @@ function step(dt){
     if(!p.landed&&!p.taken)p.yaw=clamp(p.yaw,hd-.5,hd+.5);p.bank=ease(p.bank,0,6);
     let tp=p.v>52?Math.max(0,I.p)*13*D:0;
     if(p.v>70&&!p.landed)tp=Math.max(tp,9*D);
-    if(p.landed&&p.v>66&&thr>.6){p.landed=p.stopped=false;setRoute(DEP[w],true);setStars();if(won)journey++;won=false;stg=0;cnt={};total=[];cp=null}
+    if(p.landed&&p.v>66&&thr>.6){p.landed=p.stopped=false;setRoute(DEP[w],true);setStars();zDua();if(won)journey++;won=false;stg=0;cnt={};total=[];cp=null}
     p.pit=ease(p.pit,tp,2.2);
     p.x-=Math.sin(p.yaw)*p.v*dt;p.z-=Math.cos(p.yaw)*p.v*dt;
     p.g=ease(p.g||0,rw?0:ground(p.x,p.z),10);p.y=3.6+p.g+Math.sin(p.pit)*1.5;
@@ -972,9 +1005,9 @@ function frame(now){
   if(tilt.seen&&!tilt.on){tilt.on=true;tilt.cal=true;$('tl').textContent='بۆ ڕێکخستنەوە لێی بدە'}
   let I={r:0,p:0};if(mode==='fly'){I=step(dt)||I;if(trip&&mode==='fly')tripStep(dt)}
   if(w===2){sail(tAll);sea2.offset.set(tAll*.02,tAll*.028)}
-  view(dt);if(mode==='fly')hud(I);items(dt,eff);if(mode==='fly'){stageTick();banTick(dt)}if(mode!=='menu')charts(dt);
+  view(dt);if(mode==='fly')hud(I);items(dt,eff);if(mode==='fly'){stageTick();banTick(dt);zTick(dt)}if(mode!=='menu')charts(dt);
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').className=''}
-  if(ac&&eng){const on=sound&&mode==='fly'?1:0,t=ac.currentTime;eng.gain.setTargetAtTime(on*(.05+thr*.13),t,.2);engF.frequency.setTargetAtTime(220+thr*500+p.v*4,t,.2);humG.gain.setTargetAtTime(on*.025,t,.2);hum.frequency.setTargetAtTime(70+thr*70+p.v*.3,t,.3)}
+  if(ac&&eng){const on=sound&&mode==='fly'?(Z.now?.3:1):0,t=ac.currentTime;eng.gain.setTargetAtTime(on*(.05+thr*.13),t,.2);engF.frequency.setTargetAtTime(220+thr*500+p.v*4,t,.2);humG.gain.setTargetAtTime(on*.025,t,.2);hum.frequency.setTargetAtTime(70+thr*70+p.v*.3,t,.3)}
   const wd=SW(),hg=SH();$('mark').style.opacity=eff<2?1:0;$('hud').className=(mapOn?'mapon ':'')+(w===1?'fly1':'');
   if(eff===2||eff===3){inside(eff,I,showWin,wd/hg);R.render(IN,CI)}
   else if(!mapOn){R.render(S,C);if(eff===1){inside(1,I,false,wd/hg);R.autoClear=false;R.clearDepth();R.render(IN,CI);R.autoClear=true}}
@@ -988,7 +1021,7 @@ let wake=null;const awake=async()=>{try{wake=await navigator.wakeLock?.request('
 const go=$('go');go.disabled=false;go.textContent='دەست بە فڕین بکە';
 let asked=false;
 go.onclick=async()=>{
-  if(asked)return;asked=true;audio();go.textContent='مۆبایلەکە ڕێک دەخرێت…';
+  if(asked)return;asked=true;audio();zUnlock();go.textContent='مۆبایلەکە ڕێک دەخرێت…';
   tilt.on=await askTilt();
   try{await document.documentElement.requestFullscreen?.();await screen.orientation?.lock?.('landscape')}catch{}
   awake();$('start').hidden=true;$('hud').hidden=false;$('tl').textContent=tilt.on?'بۆ ڕێکخستنەوە لێی بدە':'پەنجە لەسەر شاشە ڕابکێشە';
@@ -996,14 +1029,15 @@ go.onclick=async()=>{
   if(!tilt.on)noTilt();
 };
 function noTilt(){if(matchMedia('(pointer:coarse)').matches){say('هەستەوەری جووڵە لێرە بەردەست نییە. لە Safari یان Chrome بیکەرەوە؛ ئێستا بە ڕاکێشانی پەنجە لێی بخوڕە.',5);const m=$('msg').textContent;said='ئامادەبە بۆ هەڵفڕین…';$('msg').textContent=m}else{say('بە کلیلەکانی ئاڕاستە یان ڕاکێشانی ماوس لێی بخوڕە',5);said='ئامادەبە بۆ هەڵفڕین…'}}
-pause=()=>{if(mode!=='fly')return;mode='pause';$('pause').hidden=false;if(eng)eng.gain.value=0,humG.gain.value=0;ac?.suspend?.()};
-resume=()=>{$('pause').hidden=true;tilt.cal=true;ac?.resume?.();awake();mode='fly'};
+pause=()=>{if(mode!=='fly')return;mode='pause';zPause();$('pause').hidden=false;if(eng)eng.gain.value=0,humG.gain.value=0;ac?.suspend?.()};
+resume=()=>{$('pause').hidden=true;tilt.cal=true;ac?.resume?.();awake();mode='fly';zResume()};
 $('pz').onclick=pause;$('res').onclick=resume;$('cam').onclick=swapCam;
 // Re-centre the tilt only when the screen really turned, not when a browser toolbar slides in or out
 const pose=()=>[innerWidth>innerHeight,rot,window.orientation,screen.orientation?.angle].join();let posed=pose();
 for(const n of['orientationchange','resize'])addEventListener(n,()=>{for(const t of[120,400,900])setTimeout(()=>{size();const k=pose();if(k!==posed){posed=k;tilt.cal=true}},t)});
 $('upgo').onclick=()=>{upOK=true;$('turn').hidden=true;tilt.cal=true};
-$('snd').onclick=()=>{sound=!sound;$('snd').textContent='دەنگ: '+(sound?'کراوەیە':'داخراوە')};
+$('zk').onclick=zStop;
+$('snd').onclick=()=>{sound=!sound;if(!sound){try{SY?.cancel();Z.src?.stop()}catch{}}$('snd').textContent='دەنگ: '+(sound?'کراوەیە':'داخراوە')};
 const again=at=>{$('pause').hidden=$('over').hidden=true;$('hud').hidden=false;ac?.resume?.();awake();reset(at);mode='fly'};
 $('re1').onclick=()=>again(0);$('re3').onclick=()=>again(2);$('re2').onclick=()=>{lives=3;score=0;$('rin').textContent=ku(0);respawn()};
 $('nx').onclick=()=>{showWin=false;$('win').hidden=true;$('hud').hidden=false;setThr(.8);tilt.cal=true};$('sv').onclick=()=>{showWin=false;$('win').hidden=true;$('hud').hidden=false};$('mini').onclick=()=>{if(eff===4){cam=0;camHold=20}else cam=4};$('trv').onclick=travel;
@@ -1013,7 +1047,7 @@ const tb=$('thr'),setT=e=>{setThr((tb.offsetTop+tb.offsetHeight-loc(e)[1]-8)/(tb
 tb.addEventListener('pointerdown',e=>{try{tb.setPointerCapture(e.pointerId)}catch{}setT(e)});tb.addEventListener('pointermove',e=>{if(e.buttons)setT(e)});
 $('thi').oninput=e=>setThr(e.target.value/100);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-window.__sim={get p(){return p},travel,setWorld,put,get w(){return w},get gate(){return gate},get trip(){return trip},get score(){return score},get lives(){return lives},get stage(){return stg},get total(){return total},get won(){return won},get stars(){return stars},setCam(c){cam=c},toGeo,great,items,stageTick,win,crash,get eff(){return eff},tripStep,step,get rings(){return rings},get zz(){return rings},get next(){return next},get mode(){return mode},view};
+window.__sim={get p(){return p},travel,setWorld,put,get w(){return w},get gate(){return gate},get trip(){return trip},get score(){return score},get lives(){return lives},get stage(){return stg},get total(){return total},get won(){return won},get stars(){return stars},setCam(c){cam=c},get z(){return Z},zTick,toGeo,great,items,stageTick,win,crash,get eff(){return eff},tripStep,step,get rings(){return rings},get zz(){return rings},get next(){return next},get mode(){return mode},view};
 }
 }
 </script>
