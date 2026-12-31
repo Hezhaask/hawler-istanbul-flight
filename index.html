@@ -817,36 +817,32 @@ let showWin=false;
 const autoCam=()=>{if(showWin)return 2;if(mode==='menu')return 0;if(w===1&&trip){const t=trip.ph===1?trip.t:0;return t>9&&t<15?3:t>30&&t<35?2:t>35&&t<40.5?4:0}if(p.y>950&&!boom)hi=true;if(p.y<800)hi=false;return hi?4:0};let hi=false;
 const pip=()=>cam===0&&mode==='fly'&&!trip&&p.air&&!hi&&tAll%26>17;
 
-/* ================= DHIKR: travel supplication at departure, takbir when climbing, tasbih when descending =================
-   Texts: Sahih Muslim 1342 (Ibn Umar) and Sahih al-Bukhari 2993 (Jabir).
-   Voice: your own recordings if the audio folder has them, otherwise the device's Arabic voice. */
-const TAKBIR='اللَّهُ أَكْبَرُ',TASBIH='سُبْحَانَ اللَّهِ';
-const RUKUB=['اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ','سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ','وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ','اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى','وَمِنَ الْعَمَلِ مَا تَرْضَى','اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ','اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ وَالْخَلِيفَةُ فِي الْأَهْلِ','اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ وَكَآبَةِ الْمَنْظَرِ','وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ'];
-const RETURN='آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ';
-const Z={now:null,i:0,tm:0,utt:null,src:null,buf:{},tok:0,lo:0,hi:0,y:0,w:0,gap:0,high:false,done:false};
-const SY=window.speechSynthesis;let arV=null;
-const findV=()=>{try{const v=SY.getVoices().filter(v=>/^ar([-_]|$)/i.test(v.lang));arV=v.find(v=>/SA|001/i.test(v.lang)&&v.localService)||v.find(v=>v.localService)||v[0]||null}catch{}};
-if(SY){findV();SY.addEventListener?.('voiceschanged',findV)}
-function zUnlock(){ // must run inside the tap: iPhone and iPad only allow speech that a tap has started
-  try{if(SY){findV();const u=new SpeechSynthesisUtterance(' ');u.volume=0;SY.speak(u)}}catch{}
-  if(ac&&/^https?:/.test(location.protocol)&&!window.claude)for(const k of['rukub','takbir','tasbih'])(async()=>{for(const x of['mp3','m4a'])try{const q=await fetch(`audio/${k}.${x}`);if(!q.ok)continue;const d=await q.arrayBuffer();Z.buf[k]=await new Promise((a,b)=>{const y=ac.decodeAudioData(d,a,b);y?.then?.(a,b)});return}catch{}})()}
+/* ================= DHIKR: the riding supplication at departure, takbir when climbing, tasbih when descending =================
+   Texts: riding supplication, Abu Dawud 2602 and al-Tirmidhi 3446 (Ali), as in Hisn al-Muslim 206; al-Bukhari 2993 (Jabir).
+   Voice: recordings of a human reader (audio folder). No synthetic voice is ever used. */
+const TAKBIR=[['اللَّهُ أَكْبَرُ',0]],TASBIH=[['سُبْحَانَ اللَّهِ',0]];
+const RUKUB=[['بِسْمِ اللَّهِ، وَالْحَمْدُ لِلَّهِ',0],['سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ',3.95],['وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',9.88],['الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ',14.15],['اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ',20.25],['سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي',26.45],['فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',31.03]],LEN={rukub:34.8,takbir:1.95,tasbih:2};
+const Z={now:null,i:0,tm:0,src:null,raw:{},buf:{},tok:0,lo:0,hi:0,y:0,w:0,gap:0,high:false,log:[]};
+if(/^https?:/.test(location.protocol))for(const k in LEN)Z.raw[k]=fetch(`audio/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+function zUnlock(){ // inside the tap: lets iPhone and iPad play it, also with the ring switch on silent
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  if(ac)for(const k in Z.raw)Z.raw[k].then(d=>{if(!d)return;const y=ac.decodeAudioData(d.slice(0),b=>{Z.buf[k]=b},()=>{});y?.catch?.(()=>{})})}
 const zText=t=>{$('zk').textContent=t||'';$('zk').className=t?'on':''};
-function zStop(){Z.tok++;clearTimeout(Z.tm);try{SY?.cancel()}catch{}try{Z.src?.stop()}catch{}Z.src=null;Z.now=null;zText('')}
-function zPlay(kind,parts,from=0){Z.tok++;clearTimeout(Z.tm);const tok=Z.tok;Z.now={kind,parts};Z.i=from;const buf=Z.buf[kind];
-  if(buf&&sound&&!from){const s=ac.createBufferSource(),len=parts.join('').length;s.buffer=buf;s.connect(ac.destination);s.start();Z.src=s;let t=0;const show=i=>{if(tok!==Z.tok)return;if(i>=parts.length)return zStop();Z.i=i;zText(parts[i]);Z.tm=setTimeout(()=>show(i+1),buf.duration*1000*parts[i].length/len)};show(0);return}
-  const next=i=>{if(tok!==Z.tok)return;clearTimeout(Z.tm);if(i>=parts.length)return zStop();Z.i=i;const t=parts[i];zText(t);let used=false;const go=()=>{if(used)return;used=true;Z.tm=setTimeout(()=>next(i+1),parts.length>1?220:500)};
-    if(SY&&arV&&sound){const u=Z.utt=new SpeechSynthesisUtterance(t);u.voice=arV;u.lang=arV.lang;u.rate=.82;u.pitch=.95;u.onend=go;u.onerror=go;SY.speak(u);Z.tm=setTimeout(go,4000+t.length*190)}
-    else Z.tm=setTimeout(go,1300+t.length*62)};
-  try{SY?.cancel()}catch{}next(from)}
-const zDua=()=>zPlay('rukub',w===2?[...RUKUB,RETURN]:RUKUB);
+function zStop(){Z.tok++;clearTimeout(Z.tm);try{Z.src?.stop()}catch{}Z.src=null;Z.now=null;zText('')}
+function zPlay(kind,parts,from=0,wait=20){zStop();const tok=Z.tok;Z.now={kind,parts};Z.i=from;
+  if(sound&&ac&&Z.raw[kind]&&!Z.buf[kind]&&wait>0){Z.tm=setTimeout(()=>{if(tok===Z.tok)zPlay(kind,parts,from,wait-1)},250);return} // still loading
+  if(sound&&Z.buf[kind]){const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.25;s.buffer=Z.buf[kind];s.connect(g).connect(ac.destination);s.start(0,parts[from][1]);Z.src=s;Z.log.push(kind)}
+  const clock=()=>Z.src?ac.currentTime:performance.now()/1000,t0=clock()-parts[from][1]; // the captions follow the sound itself
+  const show=i=>{if(tok!==Z.tok)return;if(i>=parts.length)return zStop();Z.i=i;zText(parts[i][0]);Z.tm=setTimeout(()=>show(i+1),Math.max(0,1000*((parts[i+1]?.[1]??LEN[kind])-(clock()-t0))))};show(from)}
+const zDua=()=>zPlay('rukub',RUKUB);
 let zHeld=null;
 const zPause=()=>{if(!Z.now)return;zHeld=[Z.now.kind,Z.now.parts,Z.i];zStop()},zResume=()=>{if(zHeld&&zHeld[0]==='rukub')zPlay(...zHeld);zHeld=null};
 function zTick(dt){Z.gap-=dt;const y=p.y;
-  if(w!==Z.w||Math.abs(y-Z.y)>60||!p.air){const from=Z.w;if(w!==from&&p.air&&trip&&(!Z.now||Z.now.kind!=='rukub')){w===1?zPlay('takbir',[TAKBIR]):from===1&&zPlay('tasbih',[TASBIH]);Z.gap=8}Z.w=w;Z.lo=Z.hi=Z.y=y;Z.high=y>950;return}
+  if(w!==Z.w||Math.abs(y-Z.y)>60||!p.air){const from=Z.w;if(w!==from&&p.air&&trip&&(!Z.now||Z.now.kind!=='rukub')){w===1?zPlay('takbir',TAKBIR):from===1&&zPlay('tasbih',TASBIH);Z.gap=8}Z.w=w;Z.lo=Z.hi=Z.y=y;Z.high=y>950;return}
   Z.y=y;Z.lo=Math.min(Z.lo,y);Z.hi=Math.max(Z.hi,y);if(Z.now||w===1)return;
   const top=!Z.high&&y>950;if(y<850)Z.high=false;
-  if(top&&Z.gap<5||Z.gap<=0&&y-Z.lo>130){Z.high=y>950;zPlay('takbir',[TAKBIR]);Z.gap=9;Z.lo=Z.hi=y}
-  else if(Z.gap<=0&&Z.hi-y>130){zPlay('tasbih',[TASBIH]);Z.gap=9;Z.lo=Z.hi=y}}
+  if(top&&Z.gap<5||Z.gap<=0&&y-Z.lo>130){Z.high=y>950;zPlay('takbir',TAKBIR);Z.gap=9;Z.lo=Z.hi=y}
+  else if(Z.gap<=0&&Z.hi-y>130){zPlay('tasbih',TASBIH);Z.gap=9;Z.lo=Z.hi=y}}
 
 /* ---------- Flight ---------- */
 let orbit=false;const setOrbit=v=>{if(v&&!p.air){say('سەرەتا هەڵبفڕە، پاشان لێی بدە',2);return}orbit=v;if(v&&thr<.45)setThr(.55);tilt.cal=!v||tilt.cal;$('orb').setAttribute('aria-pressed',v);$('orb').textContent=v?'خۆم لێی دەخوڕم':'سووڕانەوە بەسەر '+NAME[w||0];say(v?`تەیارەکە خۆی بەسەر ${NAME[w||0]} دەسووڕێتەوە`:'ئێستا تۆ لێی دەخوڕیت',2.5)};
@@ -1007,7 +1003,7 @@ function frame(now){
   if(w===2){sail(tAll);sea2.offset.set(tAll*.02,tAll*.028)}
   view(dt);if(mode==='fly')hud(I);items(dt,eff);if(mode==='fly'){stageTick();banTick(dt);zTick(dt)}if(mode!=='menu')charts(dt);
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').className=''}
-  if(ac&&eng){const on=sound&&mode==='fly'?(Z.now?.3:1):0,t=ac.currentTime;eng.gain.setTargetAtTime(on*(.05+thr*.13),t,.2);engF.frequency.setTargetAtTime(220+thr*500+p.v*4,t,.2);humG.gain.setTargetAtTime(on*.025,t,.2);hum.frequency.setTargetAtTime(70+thr*70+p.v*.3,t,.3)}
+  if(ac&&eng){const on=sound&&mode==='fly'?(Z.now?.12:1):0,t=ac.currentTime;eng.gain.setTargetAtTime(on*(.05+thr*.13),t,.2);engF.frequency.setTargetAtTime(220+thr*500+p.v*4,t,.2);humG.gain.setTargetAtTime(on*.025,t,.2);hum.frequency.setTargetAtTime(70+thr*70+p.v*.3,t,.3)}
   const wd=SW(),hg=SH();$('mark').style.opacity=eff<2?1:0;$('hud').className=(mapOn?'mapon ':'')+(w===1?'fly1':'');
   if(eff===2||eff===3){inside(eff,I,showWin,wd/hg);R.render(IN,CI)}
   else if(!mapOn){R.render(S,C);if(eff===1){inside(1,I,false,wd/hg);R.autoClear=false;R.clearDepth();R.render(IN,CI);R.autoClear=true}}
@@ -1037,7 +1033,7 @@ const pose=()=>[innerWidth>innerHeight,rot,window.orientation,screen.orientation
 for(const n of['orientationchange','resize'])addEventListener(n,()=>{for(const t of[120,400,900])setTimeout(()=>{size();const k=pose();if(k!==posed){posed=k;tilt.cal=true}},t)});
 $('upgo').onclick=()=>{upOK=true;$('turn').hidden=true;tilt.cal=true};
 $('zk').onclick=zStop;
-$('snd').onclick=()=>{sound=!sound;if(!sound){try{SY?.cancel();Z.src?.stop()}catch{}}$('snd').textContent='دەنگ: '+(sound?'کراوەیە':'داخراوە')};
+$('snd').onclick=()=>{sound=!sound;if(!sound){try{Z.src?.stop()}catch{}}$('snd').textContent='دەنگ: '+(sound?'کراوەیە':'داخراوە')};
 const again=at=>{$('pause').hidden=$('over').hidden=true;$('hud').hidden=false;ac?.resume?.();awake();reset(at);mode='fly'};
 $('re1').onclick=()=>again(0);$('re3').onclick=()=>again(2);$('re2').onclick=()=>{lives=3;score=0;$('rin').textContent=ku(0);respawn()};
 $('nx').onclick=()=>{showWin=false;$('win').hidden=true;$('hud').hidden=false;setThr(.8);tilt.cal=true};$('sv').onclick=()=>{showWin=false;$('win').hidden=true;$('hud').hidden=false};$('mini').onclick=()=>{if(eff===4){cam=0;camHold=20}else cam=4};$('trv').onclick=travel;
