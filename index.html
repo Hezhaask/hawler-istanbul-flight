@@ -818,12 +818,12 @@ const autoCam=()=>{if(showWin)return 2;if(mode==='menu')return 0;if(w===1&&trip)
 const pip=()=>cam===0&&mode==='fly'&&!trip&&p.air&&!hi&&tAll%26>17;
 
 /* ================= DHIKR: the riding supplication at departure, takbir when climbing, tasbih when descending =================
-   Texts: riding supplication, Abu Dawud 2602 and al-Tirmidhi 3446 (Ali), as in Hisn al-Muslim 206; al-Bukhari 2993 (Jabir).
+   Texts: three takbirs and al-Zukhruf 13-14 only, as the owner asked; al-Bukhari 2993 (Jabir).
    Voice: recordings of a human reader (audio folder). No synthetic voice is ever used. */
 const TAKBIR=[['اللَّهُ أَكْبَرُ',0]],TASBIH=[['سُبْحَانَ اللَّهِ',0]];
-const RUKUB=[['بِسْمِ اللَّهِ، وَالْحَمْدُ لِلَّهِ',0],['سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ',3.95],['وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',9.88],['الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ',14.15],['اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ',20.25],['سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي',26.45],['فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',31.03]],LEN={rukub:34.8,takbir:1.95,tasbih:2};
+const RUKUB=[['اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ',0],['سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ',6.3],['وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',12.24]],LEN={rukub:16.2,takbir:1.95,tasbih:2};
 const Z={now:null,i:0,tm:0,src:null,raw:{},buf:{},tok:0,lo:0,hi:0,y:0,w:0,gap:0,high:false,log:[]};
-if(/^https?:/.test(location.protocol))for(const k in LEN)Z.raw[k]=fetch(`audio/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+if(/^https?:/.test(location.protocol))for(const k in LEN)Z.raw[k]=fetch(`audio/${k}.mp3?v=2`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 function zUnlock(){ // inside the tap: lets iPhone and iPad play it, also with the ring switch on silent
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   if(ac)for(const k in Z.raw)Z.raw[k].then(d=>{if(!d)return;const y=ac.decodeAudioData(d.slice(0),b=>{Z.buf[k]=b},()=>{});y?.catch?.(()=>{})})}
