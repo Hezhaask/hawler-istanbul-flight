@@ -277,7 +277,7 @@ function ground(x,z,g=cur){
   const u=clamp((x+W/2)/Q,0,N-.001),v=clamp((z+W/2)/Q,0,N-.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*(N+1)+i;
   return Math.max(-9,lerp(lerp(H[k],H[k+1],a),lerp(H[k+N+1],H[k+N+2],a),b));
 }
-const EB0=S.children.length;let cityMat,treeKinds,cloudMats,label;
+const EB0=S.children.length;let flagTex,cityMat,treeKinds,cloudMats,label;
 function terrain({H,N,W},tex,box){const g=new T.PlaneGeometry(W,W,N,N);g.rotateX(-Math.PI/2);const q=g.attributes.position;for(let i=0;i<q.count;i++)q.setY(i,H[i]);g.computeVertexNormals();
 const m=new T.MeshLambertMaterial();
 m.onBeforeCompile=h=>{h.uniforms.tN={value:noise};h.uniforms.tU={value:tex};h.uniforms.uB={value:new T.Vector3(...box)};
@@ -398,7 +398,7 @@ put(new T.BoxGeometry(44,25,20),bm,0,TH+9,az-6);put(new T.CylinderGeometry(7,7,2
 put(new T.BoxGeometry(34,13,30),buff,34,TH+6,0);dome(11,turq,34,TH+12.5,0,.9);{const q=TH;put(new T.CylinderGeometry(1.9,2.5,34,14),buff,54,q+17,14);put(new T.CylinderGeometry(3.2,2,2,14),stone,54,q+27,14);put(new T.ConeGeometry(2.3,6,14),turq,54,q+37,14)}
 // flag
 put(new T.CylinderGeometry(.6,.9,52,10),PBR(0xf2f2f2,.3,.7),-40,TH+26,20);
-const ft=canvasTex(384,256,(g,w,h)=>{g.fillStyle='#ed2024';g.fillRect(0,0,w,h/3);g.fillStyle='#fff';g.fillRect(0,h/3,w,h/3);g.fillStyle='#278e43';g.fillRect(0,h*2/3,w,h/3);g.fillStyle='#febd11';g.translate(w/2,h/2);g.beginPath();for(let i=0;i<42;i++){const a=i/42*6.2832-Math.PI/2,q=i%2?30:62;g[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}g.fill();g.beginPath();g.arc(0,0,31,0,7);g.fill()});
+const ft=flagTex=canvasTex(384,256,(g,w,h)=>{g.fillStyle='#ed2024';g.fillRect(0,0,w,h/3);g.fillStyle='#fff';g.fillRect(0,h/3,w,h/3);g.fillStyle='#278e43';g.fillRect(0,h*2/3,w,h/3);g.fillStyle='#febd11';g.translate(w/2,h/2);g.beginPath();for(let i=0;i<42;i++){const a=i/42*6.2832-Math.PI/2,q=i%2?30:62;g[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}g.fill();g.beginPath();g.arc(0,0,31,0,7);g.fill()});
 flag=put(new T.PlaneGeometry(39,26,16,4).translate(19.5,0,0),new T.MeshBasicMaterial({map:ft,side:T.DoubleSide,toneMapped:false,fog:false}),-40,TH+38,20,-.5);
 // covered bazaar and fountains on the southern square
 for(const s of[-1,1])for(let i=0;i<4;i++)put(new T.CylinderGeometry(11,11,92,14,1,false,0,Math.PI).rotateX(Math.PI/2).rotateZ(Math.PI/2),M(i%2?0xd9b98a:0xc9a474),s*(150+i*23),3,300+Math.abs(i-1)*8);
@@ -429,7 +429,7 @@ function loft(sec,vert){
   for(let a=0;a<sec.length-1;a++)for(let i=0;i<n;i++){const j=(i+1)%n,p=a*n+i,q=a*n+j;I.push(p,p+n,q,q,p+n,q+n)}
   const o=(sec.length-1)*n;for(let i=1;i<n-1;i++)I.push(o,o+i,o+i+1);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
-function makePlane(tail){
+function makePlane(tail,flagged){
   const P=new T.Group(),css='#'+tail.toString(16).padStart(6,'0');
   const white=PBR(0xfbf7ee,.28,.05,{side:T.DoubleSide}),grey=PBR(0xd3d9da,.35,.25,{side:T.DoubleSide}),col=PBR(tail,.3,.05,{side:T.DoubleSide}),dark=PBR(0x17262d,.35,.3),metal=PBR(0xe8ecee,.18,1),rub=PBR(0x20272a,.9);
   const add=(g,m,x=0,y=0,z=0,par=P)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;par.add(o);return o};
@@ -456,12 +456,16 @@ function makePlane(tail){
     const ex=new T.ConeGeometry(.55,1.7,18);ex.rotateX(Math.PI/2);add(ex,metal,s*6,-2.15,-1.3);
     add(loft([[s*6,-1.15,-4.6,4.6,.07],[s*6,-.55,-3.6,4.4,.07]],1),grey);
   }
-  add(loft([[0,1.5,9.2,6.8,.1],[0,3.4,11.6,5,.1],[0,8.9,15.4,2.7,.09]],1),col);
+  const fin=loft([[0,1.5,9.2,6.8,.1],[0,3.4,11.6,5,.1],[0,8.9,15.4,2.7,.09]],1);
+  if(flagged){ // the Kurdistan flag fills the fin, its sun centred on it, on both sides
+    const q=fin.attributes.position,u=[];for(let i=0;i<q.count;i++)u.push(clamp((q.getZ(i)-14.97)/11.1+.5,0,1),clamp((q.getY(i)-1.5)/7.4,0,1));fin.setAttribute('uv',new T.Float32BufferAttribute(u,2));
+    add(fin,new T.MeshStandardMaterial({map:flagTex,roughness:.45,metalness:0,envMap:ENV,envMapIntensity:.5,side:T.DoubleSide}))}
+  else add(fin,col);
   const gear=new T.Group();P.add(gear);
   for(const[x,z]of[[0,-11.5],[-2.6,1.5],[2.6,1.5]]){add(new T.CylinderGeometry(.13,.16,2.2,10),metal,x,-2.1,z,gear);for(const s of[-.36,.36]){const g=new T.CylinderGeometry(.62,.62,.38,20);g.rotateZ(Math.PI/2);add(g,rub,x+s,-3,z,gear);const c=new T.CylinderGeometry(.28,.28,.42,14);c.rotateZ(Math.PI/2);add(c,metal,x+s,-3,z,gear)}}
   P.userData.gear=gear;return P;
 }
-const plane=makePlane(0xee2f14);plane.rotation.order='YXZ';S.add(plane);
+const plane=makePlane(0xee2f14,true);plane.rotation.order='YXZ';S.add(plane);
 plane.traverse(o=>{o.castShadow=false});const strobe=glow(0xffffff,6,0);strobe.position.y=2.4;plane.add(strobe);
 const LL=[[-18.2,1.6,4.8,0xff3020],[18.2,1.6,4.8,0x30ff70]];for(const[x,y,z,c]of LL){const g=glow(c,2.6,1);g.position.set(x,y,z);plane.add(g)}
 const shSh=new T.Shape();[[0,17],[2,13],[2,5],[19,-4],[19,-6],[2,-2],[1.4,-11],[7,-15],[7,-16.5],[0,-17],[-7,-16.5],[-7,-15],[-1.4,-11],[-2,-2],[-19,-6],[-19,-4],[-2,5],[-2,13]].forEach(([x,y],i)=>i?shSh.lineTo(x,y):shSh.moveTo(x,y));
@@ -784,7 +788,7 @@ const add=n=>{score+=n;$('rin').textContent=ku(score)};
 const rate=n=>{const q=poss[n]?(cnt[n]||0)/poss[n]:0;return q>=.75?3:q>=.4?2:1};
 let banT=0,banQ=[];
 function banner(a,b,s=0){banQ.push([a,b,s])}
-function banTick(dt){if(banT>0){banT-=dt;if(banT<=0)$('ban').className='';return}if(banT>-.35){banT-=dt;return}if(!banQ.length||trip&&trip.ph===0)return;const[a,b,s]=banQ.shift();$('ba').textContent=a;$('bb').textContent=b;$('bs').innerHTML=s?[1,2,3].map(i=>`<svg viewBox="0 0 24 24"><path d="m12 2 3.100 6.500 7 .9-5.200 4.900 1.400 7L12 17.900l-6.300 3.400 1.400-7L1.900 9.400l7-.9Z" fill="${i<=s?'#ffc93c':'rgba(255,246,230,.22)'}"/></svg>`).join(''):'';$('ban').className='on';banT=s?1.9:2.6}
+function banTick(dt){if(banT>0){banT-=dt;if(banT<=0)$('ban').className='';return}if(banT>-.35){banT-=dt;return}if(!banQ.length||msgT>2.6||trip&&trip.ph===0)return;const[a,b,s]=banQ.shift();$('ba').textContent=a;$('bb').textContent=b;$('bs').innerHTML=s?[1,2,3].map(i=>`<svg viewBox="0 0 24 24"><path d="m12 2 3.100 6.500 7 .9-5.200 4.900 1.400 7L12 17.900l-6.300 3.400 1.400-7L1.900 9.400l7-.9Z" fill="${i<=s?'#ffc93c':'rgba(255,246,230,.22)'}"/></svg>`).join(''):'';$('ban').className='on';banT=s?1.9:2.6}
 function stageTick(){const n=stageNow();$('stg').textContent=`قۆناغی ${ku(n)} لە ٥`;if(n===stg)return;if(stg&&n===stg+1){const s=rate(stg);total[stg]=s;add(s*100);banner('قۆناغی '+ku(stg)+' بڕدرا!','',s);tone([523,659,784,1047],.5)}stg=n;cnt[n]=0;banner('قۆناغی '+ku(n)+': '+STN(n),STH(n))}
 /* Stars sit on smooth curves between the rings; stage totals are counted as they are placed */
 function setStars(){stars.forEach(s=>s.visible=false);let k=0;const e=segEnd(),a0=gate?1:4;poss[a0]=poss[a0+1]=0;
