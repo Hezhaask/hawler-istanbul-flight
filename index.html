@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .sheet h2{margin:0 0 6px;font-size:26px;line-height:1.4}.sheet p{margin:0 0 14px;font-weight:400}
 .sheet p#nogl{font-size:14px;margin:0 0 10px}
 .sheet .go+button{width:100%;margin-top:8px;background:rgba(255,246,230,.14)}
+#turn{justify-content:center;background:rgba(6,28,36,.72);z-index:8;text-align:center}#turn svg{display:block;margin:0 auto 6px}#turn button{width:100%;background:rgba(255,246,230,.14)}
 #over,#pause{justify-content:center;background:rgba(6,28,36,.45)}
 #start{flex-direction:row;align-items:flex-end;justify-content:space-between}#start>div:first-child{align-self:flex-start;flex:1}#start .sheet{flex:0 1 430px;margin:0}
 .short .panel h1{font-size:33px}.short .how svg{width:42px;height:42px}.short .sheet{padding:13px}.short .how{margin-bottom:9px;font-size:13px}.short #over,.short #pause{padding-block:10px}.short #pause .sheet p{margin-bottom:8px;font-size:14px}.short #pause .go{min-height:48px}
@@ -119,6 +120,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="thr" id="thr"><div id="fill"></div><span style="top:8px">هێزی<br>بزوێنەر</span><input id="thi" type="range" min="0" max="100" value="80" aria-label="هێزی بزوێنەر"></div>
 </div>
 
+<section id="turn" class="panel" hidden><div class="sheet"><svg viewBox="0 0 120 80" width="150" height="100" fill="none" stroke="#fff6e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="10" width="38" height="56" rx="6" opacity=".45"/><rect x="58" y="28" width="56" height="38" rx="6"/><path d="M58 10c12-6 24-2 30 8m1-10-1 10-10-2" stroke="#ffc93c"/></svg><h2>ئامێرەکە ئاسۆیی بکە</h2><p>ئەگەر شاشەکە لەگەڵت نەسووڕایەوە، قفڵی سووڕانەوەی شاشە لە Control Center بکەرەوە.</p><button id="upgo">بە ستوونی بەردەوامبە</button></div></section>
 <section id="pause" class="panel" hidden><div class="sheet"><h2>وەستاوە</h2><p>مۆبایلەکە بە شێوەیەکی ئاسوودە بگرە؛ کاتێک بەردەوام دەبیت، ئەو دۆخە دەبێتە ناوەند.</p><button id="res" class="go">بەردەوامبە</button><div class="row"><button id="re1">لە هەولێرەوە دەست پێ بکە</button><button id="re3">لە ئیستەنبوڵەوە دەست پێ بکە</button><button id="snd">دەنگ: کراوەیە</button></div></div></section>
 <section id="win" class="panel" hidden><div class="sheet"><h2 id="wh"></h2><p id="wp"></p><div class="res" id="ws"></div><button id="nx" class="go"></button><button id="sv">تەیارەکە ببینە</button></div></section>
 <section id="over" class="panel" hidden><div class="sheet"><h2 id="oh"></h2><p id="op"></p><button id="re2" class="go">دووبارە بفڕە</button></div></section>
@@ -134,23 +136,25 @@ const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const ku=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const D=Math.PI/180;
 /* The stage is always landscape. If the browser gives a portrait screen (rotation locked, or iPhone), it is turned by CSS. */
-let rot=0,flip=1;const SW=()=>rot?innerHeight:innerWidth,SH=()=>rot?innerWidth:innerHeight;
+let rot=0,flip=1,upOK=false;const SW=()=>rot?innerHeight:innerWidth,SH=()=>rot?innerWidth:innerHeight;
 const loc=e=>rot===90?[e.clientY,innerWidth-e.clientX]:rot===-90?[innerHeight-e.clientY,e.clientX]:[e.clientX,e.clientY];
-function stage(){const t=$('stage'),up=innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches;rot=up?90*flip:0;
+function stage(){const t=$('stage'),tall=innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches,tab=Math.min(innerWidth,innerHeight)>=600,up=tall&&!tab;$('turn').hidden=!(tall&&tab&&!upOK);rot=up?90*flip:0;
   t.style.width=SW()+'px';t.style.height=SH()+'px';t.style.transform=rot===90?`translateX(${innerWidth}px) rotate(90deg)`:rot===-90?`translateY(${innerHeight}px) rotate(-90deg)`:'none';
   t.className=(rot===90?'r1 ':rot===-90?'r2 ':'')+(SH()<540?'short':'')}
 stage();
 const fail=t=>{$('go').textContent=t};
 
 /* ---------- Tilt input ---------- */
-const tilt={on:false,seen:false,roll:0,pitch:0,zr:0,zp:0,cal:true,f:0};
+const tilt={on:false,seen:false,roll:0,pitch:0,zr:0,zp:0,cal:true,f:0,a:0};
 function onOri(e){
   if(e.beta==null||e.gamma==null)return;
   const b=e.beta*D,g=e.gamma*D;
   // World "up" expressed in the phone's axes, then turned into screen axes
   const ux=-Math.cos(b)*Math.sin(g),uy=Math.sin(b),uz=Math.cos(b)*Math.cos(g);
   if(rot&&Math.abs(ux)>.45&&Math.sign(ux)!==flip&&++tilt.f>12){flip=Math.sign(ux);tilt.f=0;dispatchEvent(new Event('resize'));tilt.cal=true}else if(Math.sign(ux)===flip)tilt.f=0;
-  const a=((screen.orientation?.angle??window.orientation??0)+rot)*D;
+  // Which edge of the device is up is read from gravity when the centre is set: browsers report the angle differently on tablets
+  if(tilt.cal)tilt.a=Math.hypot(ux,uy)>.3?Math.round(Math.atan2(ux,uy)/D/90)*90:(typeof window.orientation==='number'?window.orientation:screen.orientation?.angle||0)+rot;
+  const a=tilt.a*D;
   const sx=ux*Math.cos(a)-uy*Math.sin(a),sy=ux*Math.sin(a)+uy*Math.cos(a);
   tilt.roll=Math.atan2(-sx,Math.hypot(sy,uz))/D;
   tilt.pitch=Math.atan2(sy,uz)/D;
@@ -958,7 +962,7 @@ addEventListener('resize',size);size();S.traverse(o=>{if(o.isGroup)o.visible=tru
 
 let last=performance.now(),slow=.016,lastQ=2;
 function frame(now){
-  requestAnimationFrame(frame);const dt=clamp((now-last)/1000,.001,.05);last=now;if(mode==='pause')return;tAll+=dt;
+  requestAnimationFrame(frame);const dt=clamp((now-last)/1000,.001,.05);last=now;if(mode==='pause'||!$('turn').hidden)return;tAll+=dt;
   // Slow phone: lower the resolution step by step instead of dropping frames
   slow+=(dt-slow)*.03;if(tAll-lastQ>2.5&&slow>.026&&R.getPixelRatio()>.9){R.setPixelRatio(R.getPixelRatio()*.82);size();lastQ=tAll;slow=.018}
   if(tilt.seen&&!tilt.on){tilt.on=true;tilt.cal=true;$('tl').textContent='بۆ ڕێکخستنەوە لێی بدە'}
@@ -991,7 +995,10 @@ function noTilt(){if(matchMedia('(pointer:coarse)').matches){say('هەستەوە
 pause=()=>{if(mode!=='fly')return;mode='pause';$('pause').hidden=false;if(eng)eng.gain.value=0,humG.gain.value=0;ac?.suspend?.()};
 resume=()=>{$('pause').hidden=true;tilt.cal=true;ac?.resume?.();awake();mode='fly'};
 $('pz').onclick=pause;$('res').onclick=resume;$('cam').onclick=swapCam;
-addEventListener('orientationchange',()=>setTimeout(size,250));
+// Re-centre the tilt only when the screen really turned, not when a browser toolbar slides in or out
+const pose=()=>[innerWidth>innerHeight,rot,window.orientation,screen.orientation?.angle].join();let posed=pose();
+for(const n of['orientationchange','resize'])addEventListener(n,()=>{for(const t of[120,400,900])setTimeout(()=>{size();const k=pose();if(k!==posed){posed=k;tilt.cal=true}},t)});
+$('upgo').onclick=()=>{upOK=true;$('turn').hidden=true;tilt.cal=true};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent='دەنگ: '+(sound?'کراوەیە':'داخراوە')};
 const again=at=>{$('pause').hidden=$('over').hidden=true;$('hud').hidden=false;ac?.resume?.();awake();reset(at);mode='fly'};
 $('re1').onclick=()=>again(0);$('re3').onclick=()=>again(2);$('re2').onclick=()=>{lives=3;score=0;$('rin').textContent=ku(0);respawn()};
