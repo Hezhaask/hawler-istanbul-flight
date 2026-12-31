@@ -38,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .how svg{display:block;width:56px;height:56px;margin:0 auto 4px}
 .go{width:100%;background:var(--coral);color:#2a0a02;font-weight:800;font-size:19px;min-height:58px}
 .sheet h2{margin:0 0 6px;font-size:26px;line-height:1.4}.sheet p{margin:0 0 14px;font-weight:400}
+.sheet p#nogl{font-size:14px;margin:0 0 10px}
 .sheet .go+button{width:100%;margin-top:8px;background:rgba(255,246,230,.14)}
 #over,#pause{justify-content:center;background:rgba(6,28,36,.45)}
 #start{flex-direction:row;align-items:flex-end;justify-content:space-between}#start>div:first-child{align-self:flex-start;flex:1}#start .sheet{flex:0 1 430px;margin:0}
@@ -55,6 +56,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <li><svg viewBox="0 0 56 56" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 44 34 16"/><path d="M46 38V14m-6 6 6-6 6 6" stroke="#ffc93c"/></svg>سەری مۆبایل بەرز بکەوە: بەرز دەبێتەوە</li>
       <li><svg viewBox="0 0 56 56" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 38 38 32"/><path d="M46 16v24m-6-6 6 6 6-6" stroke="#ffc93c"/></svg>سەری مۆبایل دابگرە: نزم دەبێتەوە</li>
     </ul>
+    <p id="nogl" hidden>ئەگەر لە iPhone یان iPad «Lockdown Mode» چالاکە، Safari گرافیکی 3D دادەخات. لە مێنیوی پەڕە لە تەنیشت ناونیشانەکە، Lockdown Mode تەنها بۆ ئەم سایتە بکوژێنەوە و پەڕەکە نوێ بکەرەوە.</p>
     <button id="go" class="go" disabled>ئامادە دەکرێت…</button>
   </div>
 </section>
@@ -205,6 +207,7 @@ function tone(fs,len=.35,type='sine',vol=.16){if(!ac||!sound)return;fs.forEach((
 
 let mode='menu',swapCam=()=>{},pause=()=>{},resume=()=>{};
 if(!T)fail('بارنەبوو؛ ئینتەرنێت بپشکنە');
+else if(!(()=>{try{const c=document.createElement('canvas');return c.getContext('webgl2')||c.getContext('webgl')}catch{return null}})()){fail('گرافیکی 3D ناچالاکە');$('nogl').hidden=false}
 else setTimeout(()=>{try{game()}catch(e){console.error(e);fail('ئەم ئامێرە گرافیکی 3D پشتگیری ناکات')}},60);
 
 function game(){
