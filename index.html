@@ -76,6 +76,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #hud #zk{position:absolute;left:0;right:0;bottom:calc(var(--b) + 58px);margin:auto;width:fit-content;max-width:62%;min-height:44px;padding:4px 22px 8px;border-radius:18px;background:rgba(13,51,64,.86);box-shadow:0 0 0 1.5px var(--gold);color:#fff6e6;font:700 22px/1.75 "Noto Naskh Arabic","Geeza Pro",serif;opacity:0;pointer-events:none;transition:opacity .25s}#hud #zk.on{opacity:1;pointer-events:auto}#hud.fly1 #zk{bottom:calc(var(--b) + 122px)}
 #ban{position:absolute;left:0;right:0;top:calc(var(--t) + 56px);margin:auto;width:fit-content;max-width:58%;text-align:center;padding:10px 26px 12px;border-radius:22px;background:var(--gold);color:#2a1a02;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;box-shadow:0 12px 34px rgba(6,28,36,.35)}#ban.on{opacity:1;transform:none}#ban b{display:block;font-weight:800;font-size:23px;line-height:1.5}#ban span{display:block;font-size:15px}#bs{display:flex;justify-content:center;gap:4px;background:var(--deep);border-radius:14px}#bs:not(:empty){padding:5px;margin-top:4px}#bs svg{width:34px;height:34px}
 #cr{position:absolute;left:var(--l);top:calc(var(--t) + 58px);background:rgba(255,255,255,.85);color:#33404a;font:13px/1.5 Tahoma,sans-serif;padding:1px 7px;border-radius:5px;pointer-events:auto;direction:ltr}.mapon #tl{background:rgba(13,51,64,.7);border-radius:8px}
+#hud.crew .nav{display:none}
 #hit{position:absolute;inset:0;background:radial-gradient(transparent 35%,#d3241a);opacity:0;pointer-events:none;z-index:2}
 #win{justify-content:center;align-items:flex-start}#win .sheet{margin:0;max-width:340px}.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:14px;margin-bottom:12px}.res b{display:block;font-size:24px;line-height:1.4;color:var(--gold)}.panel p#bst{margin:4px 0 0;font-weight:800;color:var(--deep)}
 .btns{display:flex;gap:6px}.btns button{width:48px;padding:12px;display:grid;place-items:center}
@@ -668,15 +669,15 @@ function person(o){
   P.userData={h,f,sets,t:[f.material.map,faceTex(o,true),faceTex(o,false,true)],ph:rnd()*9};return P}
 const stripe=(()=>{const t=canvasTex(128,16,(g,w,h)=>{g.fillStyle='#f7f8fb';g.fillRect(0,0,w,h);g.fillStyle='#4a62a4';for(let i=0;i<16;i++)g.fillRect(i*8,0,3,h)});t.wrapS=T.RepeatWrapping;return new T.MeshLambertMaterial({map:t})})();
 /* The two pilots, drawn as cartoons in the clothes they wore */
-const kidA=person({skin:0xf6cdb2,hair:0xd7b06c,hairD:0xa67f45,style:'fringe',eye:'#5d7482',brow:'#a98452',bw:8,top:0x232f4c,sleeve:0xe9edf6,cloth:stripe,leg:0x3c4a66,smirk:.4,
+const kidA=person({skin:0xf6cdb2,hair:0xb98d55,hairD:0x85602f,style:'fringe',eye:'#5d7482',brow:'#a98452',bw:8,top:0x232f4c,sleeve:0xe9edf6,cloth:stripe,leg:0x3c4a66,smirk:.4,
   wear:a=>{a(latheG([[.21,.43],[.252,.5],[.262,.66],[.255,.8],[.215,.9],[.14,.965]],.55),0x1b2746,0x24345c);for(const s of[-1,1]){a(limbG([s*.115,.46,.172],[s*.085,.94,.115],.02),0xe8692a);a(ballG(.06,s*.06,.985,.085,1,.45,.7).rotateZ(-s*.12),0xe9edf6)}
     a(new T.TorusGeometry(.155,.062,10,26,3.9).rotateX(Math.PI/2).rotateY(-.38).rotateX(-.18).translate(0,.97,-.02),0xf06a22);a(new T.TorusGeometry(.2,.055,10,26,3.5).rotateX(Math.PI/2).rotateY(-.18).rotateX(-.2).translate(0,.93,-.04),0x1d2a4b)}});
-const kidB=person({skin:0xe9b793,hair:0x5a3a26,hairD:0x2a1a12,style:'sweep',eye:'#3b2418',brow:'#36231a',bw:11,top:0x17191d,sleeve:0x1a1c20,line:1,leg:0x2c2f36,smirk:-.5,
+const kidB=person({skin:0xe9b793,hair:0x5a3a26,hairD:0x2a1a12,style:'sweep',eye:'#3b2418',brow:'#36231a',bw:11,top:0x17191d,sleeve:0x1a1c20,line:1,leg:0x2f4666,smirk:-.5,
   wear:a=>{const q=[];for(let i=0;i<=20;i++){const t=i/20,y=lerp(.43,.93,t);q.push([lerp(.262,.215,t*t)+Math.abs(Math.sin(t*Math.PI*4))*.028-(t>.92?.02:0),y])}a(latheG(q,.16,.8),0x86917a,0xa3ae95);a(new T.CylinderGeometry(.15,.17,.13,22,1,true,.4,5.48).rotateX(-.08).translate(0,.985,-.005),0x9aa58c);for(const s of[-1,1])a(limbG([s*.045,.45,.215],[s*.05,.96,.15],.014),0x6f7a65)}});
 const cabin=new T.Group(),cock=new T.Group(),door=new T.Group();IN.add(cabin,cock,door);
 const seatC=0x1d5566,seat=(x,z,low)=>[[new T.BoxGeometry(.56,low?.5:.92,.13).translate(x,low?.68:.9,z+.2),seatC,0x2b7388],[new T.BoxGeometry(.56,.13,.56).translate(x,.38,z-.06),0x17424f,seatC],...(low?[]:[[new T.BoxGeometry(.36,.2,.1).translate(x,1.36,z+.2),0xff7a4a,0xff7a4a]])];
 const yokes=[];
-{for(const[k,x]of[[kidA,-.52],[kidB,.52]]){k.position.set(x,0,0);k.rotation.y=Math.PI;cock.add(k);
+{for(const[k,x]of[[kidA,.52],[kidB,-.52]]){k.position.set(x,0,0);k.rotation.y=Math.PI;cock.add(k);
   const y=new T.Group();y.position.set(x,.8,-.42);y.add(new T.Mesh(merge([[new T.TorusGeometry(.14,.022,8,20,3.9).rotateZ(-.38+Math.PI),0x22282c,0x22282c],[new T.BoxGeometry(.12,.07,.05),0x2d353a,0x3a444a],[limbG([0,0,0],[0,-.3,-.2],.022),0x22282c,0x22282c],[ballG(.014,.03,0,.03),0xff5b3d,0xff5b3d],[ballG(.014,-.03,0,.03),0xffc93c,0xffc93c]]),VC));cock.add(y);yokes.push(y)}
 cock.add(new T.Mesh(merge([...seat(-.52,.05,1),...seat(.52,.05,1),[new T.BoxGeometry(.3,.5,.7).translate(0,.3,-.1),0x2a3338,0x46525a]]),VC));
 // throttle levers, animated with the real throttle
@@ -708,11 +709,19 @@ cabin.add(new T.Mesh(merge(S0),VC));
 door.add(new T.Mesh(merge([...[-1,1].map(s=>[new T.BoxGeometry(4.4,3.6,.1).translate(s*2.8,1.5,1.25),0xbdb3a3,0xe6ded0]),[new T.BoxGeometry(1.3,1.2,.1).translate(0,2.7,1.25),0xe0d7c8,0xe6ded0]]),VC))}
 const conf=new T.InstancedMesh(new T.PlaneGeometry(.05,.03),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),90);for(let i=0;i<90;i++)conf.setColorAt(i,new T.Color([0xff5b3d,0xffc93c,0x3fb6c8,0x5bd07a,0xffffff][i%5]));conf.frustumCulled=false;IN.add(conf);
 /* m: 1 = cockpit over the shoulder, 2 = the pilots' faces, 3 = passengers */
-const SKYC=L(0x8cc3d6);
+/* The pilots seen from the front are the two illustrations supplied for the game; the modelled crew is the stand-in until they load */
+const crew=new T.Group();IN.add(crew);const faces=[];
+crew.add(new T.Mesh(merge([-.53,.53].flatMap(x=>[[new T.BoxGeometry(.74,1.15,.12).translate(x,.72,.3),seatC,0x2b7388],[new T.CylinderGeometry(.37,.37,.12,32,1,false,-Math.PI/2,Math.PI).rotateX(-Math.PI/2).scale(1,.55,1).translate(x,1.29,.3),0x2b7388,0x2b7388]])),VC));
+{const ld=new T.TextureLoader(),H0=1.42,W0=H0*825/1100;let n=0;for(const[k,x,z]of[['a',.5,-.02],['b',-.5,-.06]]){const G=new T.Group();G.position.set(x,.1,z);G.rotation.y=Math.PI;const q=[];
+  for(const[s,o]of[['pilot',0],['blink',.004]]){const m=new T.Mesh(new T.PlaneGeometry(W0,H0).translate(0,H0/2,o),new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}));m.visible=false;m.renderOrder=6+(k==='b'?2:0)+(o?1:0);G.add(m);q.push(m);
+    ld.load(`img/${s}-${k}.webp`,t=>{t.encoding=T.sRGBEncoding;t.anisotropy=4;m.material.map=t;m.material.needsUpdate=true;m.visible=s==='pilot';if(++n===4)crew.userData.ok=true},undefined,()=>{})}
+  crew.add(G);faces.push({G,blink:q[1],ph:k==='a'?0:1.7})}}
+function pilots(on,I,cheer){crew.visible=on;if(!on)return;for(const f of faces){const t=tAll+f.ph,b=Math.sin(t*1.9);f.blink.visible=t%3.6<.13;f.G.rotation.z=-p.bank*.16-I.r*.05+Math.sin(t*.8)*.012+(cheer?Math.sin(t*6)*.05:0);f.G.position.y=.1+(cheer?Math.abs(Math.sin(t*5))*.09:0)-I.p*.02;f.G.scale.set(1-b*.003,1+b*.006,1)}}
+const WALL=L(0xd8cebf),SKYC=L(0x8cc3d6);
 function inside(m,I,cheer,asp){
-  cabin.visible=m!==1;door.visible=m===2;dash.visible=m===1;cock.visible=m!==3;conf.visible=!!cheer;
-  IN.background=m===1?null:SKYC;CI.aspect=asp;CI.fov=m===1?C.fov:m===3?54:cheer?56:42;
-  const s=Math.sin(tAll*.5);if(m===1){CI.position.set(0,1.74,.98);CI.lookAt(0,1.44,-2)}else if(m===2){CI.position.set(s*.1,1.32,-2.15);CI.lookAt(s*.03,cheer?1.12:1.0,.4)}else{CI.position.set(s*.16,1.78,.62);CI.lookAt(-s*.2,.9,4.4)}
+  cabin.visible=m!==1;door.visible=m===2;dash.visible=m===1;const art=m===2&&crew.userData.ok;cock.visible=m!==3&&!art;pilots(art,I,cheer);conf.visible=!!cheer;
+  IN.background=m===1?null:m===2?WALL:SKYC;CI.aspect=asp;CI.fov=m===1?C.fov:m===3?54:cheer?52:art?36:42;
+  const s=Math.sin(tAll*.5);if(m===1){CI.position.set(0,1.74,.98);CI.lookAt(0,1.44,-2)}else if(m===2){CI.position.set(s*.08,1.2,-2.15);CI.lookAt(s*.02,art?(cheer?1.0:.98):1.0,.4)}else{CI.position.set(s*.16,1.78,.62);CI.lookAt(-s*.2,.9,4.4)}
   if(m!==1)CI.rotateZ(p.bank*.16);if(cheer)CI.rotateY(-.36);CI.updateProjectionMatrix();
   const anim=(k,i,crew)=>{const u=k.userData,t=tAll+u.ph,b=(t%3.7)<.14;u.f.material.map=u.t[cheer?2:b?1:0];u.h.rotation.set(Math.sin(t*1.1)*.05-(crew?I.p*.12:0),crew?-I.r*.28+Math.sin(t*.4)*.1:Math.sin(t*.37)*.38,(crew?1:.6)*p.bank*.25);u.sets[0].visible=!cheer;u.sets[1].visible=!!cheer;k.position.y=(k.scale.x===1?0:(1-k.scale.x)*.4)+(cheer?Math.abs(Math.sin(t*5))*.05:0)};
   anim(kidA,0,1);anim(kidB,1,1);if(cabin.visible)cabin.children.forEach(k=>k.userData.h&&anim(k));
@@ -1004,7 +1013,7 @@ function frame(now){
   view(dt);if(mode==='fly')hud(I);items(dt,eff);if(mode==='fly'){stageTick();banTick(dt);zTick(dt)}if(mode!=='menu')charts(dt);
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').className=''}
   if(ac&&eng){const on=sound&&mode==='fly'?(Z.now?.12:1):0,t=ac.currentTime;eng.gain.setTargetAtTime(on*(.05+thr*.13),t,.2);engF.frequency.setTargetAtTime(220+thr*500+p.v*4,t,.2);humG.gain.setTargetAtTime(on*.025,t,.2);hum.frequency.setTargetAtTime(70+thr*70+p.v*.3,t,.3)}
-  const wd=SW(),hg=SH();$('mark').style.opacity=eff<2?1:0;$('hud').className=(mapOn?'mapon ':'')+(w===1?'fly1':'');
+  const wd=SW(),hg=SH();$('mark').style.opacity=eff<2?1:0;$('hud').className=(mapOn?'mapon ':'')+(w===1?'fly1 ':'')+(eff===2?'crew':'');
   if(eff===2||eff===3){inside(eff,I,showWin,wd/hg);R.render(IN,CI)}
   else if(!mapOn){R.render(S,C);if(eff===1){inside(1,I,false,wd/hg);R.autoClear=false;R.clearDepth();R.render(IN,CI);R.autoClear=true}}
   const pp=pip();$('pip').className=pp?'on':'';
